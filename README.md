@@ -1,4 +1,4 @@
-# Animoa Public 3.17.0 — Visibilité et référencement (préparée)
+# Animoa Public 3.17.1 — Guides animés (préparée)
 
 Base : version publique 3.16.2. Les fonctions Supabase, SQL, données et administration restent inchangés. Ne rejouer aucun SQL et ne redéployer aucune Edge Function pour ce lot.
 
@@ -16,3 +16,11 @@ Conserver le dossier `.git` local. Extraire le ZIP puis copier le contenu du dos
 
 ## Structure
 `index.html`, `app.js`, CSS : application ; `auth.js`, `cloud.js`, `i18n.js` : compte et données ; `funnel.js`, `usage.js` : suivi ; `questionnaire.*` : questionnaire ; `sw.js`, manifest et assets : application installable. `supabase/` : source serveur unique, même pour l’Admin, non modifiée dans cette version. Ne jamais publier les fichiers `.env.local` ni supprimer les métadonnées locales du dépôt.
+
+
+## 3.17.1 — Refonte des guides publics
+
+- Trois guides mobile-first, aperçu illustratif du carnet en HTML/CSS, médias locaux originaux (chien : séquence de poses générées interpolées ; chat : portrait généré avec mouvement simulé).
+- Vidéos H.264 sans son, posters WebP, chargement conditionnel, pause accessible, respect de la préférence de réduction des mouvements et du mode économie de données lorsqu’il est détectable.
+- URLs, canonical, descriptions, contenus des guides et sitemap conservés. Aucun changement Supabase, Admin, ni logique métier.
+- Vérifier les trois pages et le bouton d’inscription en production ; tester la lecture et la pause sur le téléphone.
