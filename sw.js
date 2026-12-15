@@ -1,4 +1,4 @@
-const CACHE_NAME = 'animoa-v3.16.1-user-app';
+const CACHE_NAME = 'animoa-v3.16.2-user-app';
 
 const CORE = [
   '/',
@@ -47,8 +47,8 @@ const ALWAYS_REFRESH = new Set([
 
 async function storeResponse(request, response) {
   if (!response?.ok || response.status === 206) return;
-  const cache = await caches.open(CACHE_NAME);
-  await cache.put(request, response.clone());
+  try { const cache = await caches.open(CACHE_NAME); await cache.put(request, response.clone()); }
+  catch { /* Do not replace a successful network response with an offline error. */ }
 }
 
 self.addEventListener('install', (event) => {
@@ -64,7 +64,7 @@ self.addEventListener('activate', (event) => {
     caches.keys()
       .then((keys) => Promise.all(
         keys
-          .filter((key) => key !== CACHE_NAME)
+          .filter((key) => key.startsWith('animoa-') && key !== CACHE_NAME)
           .map((key) => caches.delete(key))
       ))
       .then(() => self.clients.claim())
@@ -79,6 +79,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   const isNavigation = request.mode === 'navigate';
+  if (!isNavigation && !CORE.includes(url.pathname)) return;
   const mustRefresh = isNavigation || ALWAYS_REFRESH.has(url.pathname);
 
   if (mustRefresh) {
@@ -89,9 +90,10 @@ self.addEventListener('fetch', (event) => {
           return response;
         })
         .catch(async () => {
-          const cached = await caches.match(request);
+          const cache = await caches.open(CACHE_NAME);
+          const cached = await cache.match(request) || (CORE.includes(url.pathname) ? await cache.match(url.pathname) : null);
           if (cached) return cached;
-          if (isNavigation) return caches.match('/index.html');
+          if (isNavigation) return (await cache.match('/index.html')) || Response.error();
           return Response.error();
         })
     );
@@ -99,7 +101,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    caches.match(request).then(async (cached) => {
+    caches.open(CACHE_NAME).then(async (cache) => (await cache.match(request)) || (await cache.match(url.pathname))).then(async (cached) => {
       if (cached) return cached;
 
       const response = await fetch(request);
@@ -129,7 +131,8 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const destination = new URL(event.notification.data?.url || '/', self.location.origin).href;
+  const target = new URL(event.notification.data?.url || '/', self.location.origin);
+  const destination = target.origin === self.location.origin ? target.href : self.location.origin + '/';
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const client of windows) {

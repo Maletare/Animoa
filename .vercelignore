@@ -1,0 +1,8 @@
+supabase/
+README.md
+*.bat
+*.zip
+.env*
+.git/
+.vercel/
+tests/
