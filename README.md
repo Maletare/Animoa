@@ -1,3 +1,13 @@
+# Version de travail 3.16.1 — lot Pilotage (non déployé)
+
+Avant déploiement, vérifier la sauvegarde Supabase puis exécuter **une seule fois sur le projet partagé** `supabase/sql/14_pilotage.sql` et `supabase/sql/15_cadence_avis.sql` dans cet ordre. Ne pas rejouer les scripts historiques 01 à 13. Le SQL 14 exige les tables existantes (01, 03, 04, 05, 08, 13) et pg_cron. Le SQL 15 conserve les refus, avis déposés et relances closes. Les nouveaux délais s'appliquent aux fenêtres dans l'application, pas encore aux e-mails. Un report local antérieur peut encore différer une demande.
+
+Déployer les deux projets sur leurs domaines habituels, sans modifier la configuration Brevo, SMTP ou les secrets. Le suivi facultatif d'usage ne collecte que le jour UTC et la rubrique, après accord dans Paramètres > Données et confidentialité. Retrait de l'accord = suppression des mesures personnelles. Les chiffres d'activité ne couvrent que les comptes ayant accepté, et ne sont pas rétroactifs. La purge quotidienne est dédiée et ne modifie pas les tâches des rappels.
+
+À tester sur une base de test avant production : migration SQL, droits non-admin et admin, retrait de consentement, réinitialisation réelle, ouverture et fermeture des demandes d'avis, graphiques et données. Les tests de réception des rappels API et Push restent à réaliser. Aucun envoi collectif n'est prévu dans ce lot.
+
+---
+
 # Animoa — application utilisateur 3.15.0
 
 Ce projet contient uniquement l'application destinée aux utilisateurs de **animoa.fr**.

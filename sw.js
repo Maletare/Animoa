@@ -1,4 +1,4 @@
-const CACHE_NAME = 'animoa-v3.15.0-user-app';
+const CACHE_NAME = 'animoa-v3.16.1-user-app';
 
 const CORE = [
   '/',
@@ -12,6 +12,7 @@ const CORE = [
   '/auth.js',
   '/questionnaire.js',
   '/cloud.js',
+  '/usage.js',
   '/app.js',
   '/analytics-loader.js',
   '/site.webmanifest',
@@ -38,6 +39,7 @@ const ALWAYS_REFRESH = new Set([
   '/auth.js',
   '/questionnaire.js',
   '/cloud.js',
+  '/usage.js',
   '/app.js',
   '/analytics-loader.js',
   '/site.webmanifest'

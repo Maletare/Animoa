@@ -4731,3 +4731,5 @@ html[data-theme="dark"] .review-summary-score {
 .settings-social-link svg{
   color:inherit!important;
 }
+
+.auth-recovery-card .auth-copy{text-align:center}.auth-recovery-card .auth-message{overflow-wrap:anywhere}.auth-recovery-card .auth-message-success{border:1px solid #a9ddd1;background:var(--primary-light);color:var(--primary-dark)}.auth-recovery-card .auth-form{margin-top:8px}.auth-recovery-card .auth-text-button{justify-self:center}

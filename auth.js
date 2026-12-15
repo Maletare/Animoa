@@ -198,6 +198,25 @@
     </section>`;
   }
 
+  function decorateRequiredAuthFields() {
+    authShell.querySelectorAll('.auth-form').forEach(form => {
+      form.querySelectorAll('.required-field-marker,.form-required-note').forEach(n => n.remove());
+      const fields = [...form.querySelectorAll('input[required],select[required],textarea[required]')];
+      for (const field of fields) {
+        const label = field.closest('label');
+        const target = label?.querySelector('span') || label;
+        if (target && !target.querySelector('.required-field-marker')) {
+          const marker = document.createElement('span');
+          marker.className = 'required-field-marker'; marker.setAttribute('aria-hidden','true'); marker.textContent = ' *'; target.append(marker);
+        }
+      }
+      if (fields.length) {
+        const note = document.createElement('p'); note.className = 'form-required-note';
+        note.textContent = lang() === 'en' ? 'Fields marked * are required.' : 'Les champs marqués d’un * sont obligatoires.'; form.prepend(note);
+      }
+    });
+  }
+
   function renderLogin(mode = 'login', message = '') {
     if (!isConfigured()) return renderConfiguration();
     currentAuthScreen = mode === 'signup' ? 'signup' : 'login';
@@ -236,7 +255,7 @@
     currentAuthScreen = 'forgot';
     currentAuthMessage = message;
     showShell();
-    authShell.innerHTML = `<section class="auth-card">${authLanguageControl()}${logo()}<div class="auth-copy"><p class="eyebrow">Animoa</p><h1>${c('forgotTitle')}</h1><p>${c('forgotText')}</p></div>${message ? `<div class="auth-message" role="status">${escapeHtml(message)}</div>` : ''}<form id="forgotForm" class="auth-form"><label><span>${c('email')}</span><input name="email" type="email" autocomplete="email" required /></label><button class="primary-button auth-submit" type="submit">${c('sendLink')}</button></form><button type="button" class="auth-text-button" data-auth-action="show-login">${c('back')}</button></section>`;
+    authShell.innerHTML = `<section class="auth-card auth-recovery-card">${authLanguageControl()}${logo()}<div class="auth-copy"><p class="eyebrow">Animoa</p><h1>${c('forgotTitle')}</h1><p>${c('forgotText')}</p></div>${message ? `<div class="auth-message ${message===c('resetSent')?'auth-message-success':''}" role="status">${escapeHtml(message)}</div>` : ''}<form id="forgotForm" class="auth-form"><label><span>${c('email')}</span><input name="email" type="email" autocomplete="email" required /></label><button class="primary-button auth-submit" type="submit">${c('sendLink')}</button></form><button type="button" class="auth-text-button" data-auth-action="show-login">${c('back')}</button></section>`;
     decorateRequiredAuthFields();
   }
 
@@ -244,7 +263,7 @@
     currentAuthScreen = 'recovery';
     currentAuthMessage = message;
     showShell();
-    authShell.innerHTML = `<section class="auth-card">${authLanguageControl()}${logo()}<div class="auth-copy"><p class="eyebrow">Animoa</p><h1>${c('newPassword')}</h1></div>${message ? `<div class="auth-message" role="status">${escapeHtml(message)}</div>` : ''}<form id="recoveryForm" class="auth-form">${passwordField({ label: c('newPassword'), autocomplete: 'new-password' })}<button class="primary-button auth-submit" type="submit">${c('updatePassword')}</button></form></section>`;
+    authShell.innerHTML = `<section class="auth-card auth-recovery-card">${authLanguageControl()}${logo()}<div class="auth-copy"><p class="eyebrow">Animoa</p><h1>${c('newPassword')}</h1></div>${message ? `<div class="auth-message" role="status">${escapeHtml(message)}</div>` : ''}<form id="recoveryForm" class="auth-form">${passwordField({ label: c('newPassword'), autocomplete: 'new-password' })}<button class="primary-button auth-submit" type="submit">${c('updatePassword')}</button></form></section>`;
     decorateRequiredAuthFields();
   }
 
@@ -270,6 +289,7 @@
     if (message.includes('invalid login') || message.includes('invalid credentials')) return c('invalid');
     if (message.includes('password') && message.includes('characters')) return c('passwordLength');
     if (message.includes('provider') && (message.includes('enabled') || message.includes('unsupported'))) return c('googleUnavailable');
+    if (error instanceof ReferenceError || error instanceof TypeError) return c('genericError');
     return error?.message || c('genericError');
   }
 
