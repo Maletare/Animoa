@@ -422,6 +422,12 @@
     currentUser = data?.session?.user || null;
     if (currentUser) resolveAppReady();
     else if (redirectError || new URLSearchParams(location.search).has('reset')) renderLogin('login', redirectError);
+    else if (location.hash === '#inscription') {
+      history.replaceState(history.state, document.title, location.pathname + location.search);
+      window.AnimoaFunnel?.track?.('landing_view').catch?.(() => {});
+      window.AnimoaFunnel?.track?.('signup_click', { placement: 'public_guide' }).catch?.(() => {});
+      openAuthentication('signup');
+    }
     else showLanding();
   }
 

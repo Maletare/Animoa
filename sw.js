@@ -1,4 +1,4 @@
-const CACHE_NAME = 'animoa-v3.16.2-user-app';
+const CACHE_NAME = 'animoa-v3.17.0-user-app';
 
 const CORE = [
   '/',
@@ -77,6 +77,8 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  // Public SEO guides are network pages, not offline app routes.
+  if (/^\/(?:carnet-sante-animal|chien|chat)(?:\/index\.html|\/)?$/.test(url.pathname) || url.pathname === '/guides.css') return;
 
   const isNavigation = request.mode === 'navigate';
   if (!isNavigation && !CORE.includes(url.pathname)) return;

@@ -648,3 +648,7 @@ html[data-theme="dark"] #landingPage.compact-landing .site-footer .social-link{
   object-fit:contain;
   flex:0 0 auto;
 }
+
+/* Liens vers les guides publics 3.17.0 */
+#landingPage.compact-landing a.guide-inline-link{color:#117f75;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+#landingPage.compact-landing a.guide-inline-link:focus-visible{outline:2px solid #117f75;outline-offset:4px}
