@@ -1,6 +1,6 @@
-# Animoa Public 3.17.1 — Guides animés (préparée)
+# Animoa Public 3.17.2 — Guides à animation douce (préparée)
 
-Base : version publique 3.16.2. Les fonctions Supabase, SQL, données et administration restent inchangés. Ne rejouer aucun SQL et ne redéployer aucune Edge Function pour ce lot.
+Base : ZIP public 3.17.1 fourni le 16 décembre 2026. Les fonctions Supabase, SQL, données et administration restent inchangés. Ne rejouer aucun SQL et ne redéployer aucune Edge Function pour ce lot.
 
 ## Nouveautés
 - Trois guides publics HTML : `/carnet-sante-animal/`, `/chien/`, `/chat/`.
@@ -24,3 +24,10 @@ Conserver le dossier `.git` local. Extraire le ZIP puis copier le contenu du dos
 - Vidéos H.264 sans son, posters WebP, chargement conditionnel, pause accessible, respect de la préférence de réduction des mouvements et du mode économie de données lorsqu’il est détectable.
 - URLs, canonical, descriptions, contenus des guides et sitemap conservés. Aucun changement Supabase, Admin, ni logique métier.
 - Vérifier les trois pages et le bouton d’inscription en production ; tester la lecture et la pause sur le téléphone.
+
+## 3.17.2 — Animation de fond discrète
+
+- Les trois guides conservent leurs portraits WebP, leur téléphone illustratif, leur texte, leur navigation et leur design. Aucun mouvement des animaux, du téléphone ou des cartes.
+- Seul un élément décoratif du fond se déplace lentement (18 secondes, 5 px horizontalement et 3 px verticalement). Pause, réduction des mouvements et économie de données conservées.
+- Les trois anciens MP4 ne sont plus référencés et ne sont pas inclus dans le ZIP. Si vous copiez les fichiers par-dessus une installation existante, ils peuvent rester dans assets sans être utilisés ; vous pouvez les supprimer précisément si souhaité.
+- Version et cache actualisés ; aucune modification de logique métier, de Supabase ou de l’Admin.
