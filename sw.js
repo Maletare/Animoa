@@ -1,4 +1,4 @@
-const CACHE_NAME = 'animoa-v3.17.2-user-app';
+const CACHE_NAME = 'animoa-v3.17.3-user-app';
 
 const CORE = [
   '/',
