@@ -143,10 +143,10 @@ async function markSavedItems(ctx: any, items: MediaItem[]): Promise<MediaItem[]
   }));
 }
 
-async function searchPexels(query: string, orientation: string, species: string, theme: string): Promise<MediaItem[]> {
+async function searchPexels(query: string, orientation: string, species: string, theme: string, page = 1): Promise<MediaItem[]> {
   const apiKey = safeString(Deno.env.get("PEXELS_API_KEY"), 300);
   if (!apiKey) throw new HttpError(503, "La clé Pexels n’est pas encore configurée dans Supabase.");
-  const params = new URLSearchParams({ query, per_page: "18", page: "1", locale: "fr-FR", size: "medium" });
+  const params = new URLSearchParams({ query, per_page: "18", page: String(page), locale: "fr-FR", size: "medium" });
   if (["portrait", "landscape", "square"].includes(orientation)) params.set("orientation", orientation);
   const response = await fetch(`https://api.pexels.com/v1/videos/search?${params}`, {
     headers: { Authorization: apiKey },
@@ -183,7 +183,7 @@ async function searchPexels(query: string, orientation: string, species: string,
   return items;
 }
 
-async function searchPixabay(query: string, orientation: string, species: string, theme: string): Promise<MediaItem[]> {
+async function searchPixabay(query: string, orientation: string, species: string, theme: string, page = 1): Promise<MediaItem[]> {
   const apiKey = safeString(Deno.env.get("PIXABAY_API_KEY"), 300);
   if (!apiKey) throw new HttpError(503, "La clé Pixabay n’est pas encore configurée dans Supabase.");
   const params = new URLSearchParams({
@@ -194,7 +194,7 @@ async function searchPixabay(query: string, orientation: string, species: string
     video_type: "film",
     safesearch: "true",
     per_page: "20",
-    page: "1",
+    page: String(page),
   });
   const response = await fetch(`https://pixabay.com/api/videos/?${params}`);
   const payload = await response.json().catch(() => ({}));
@@ -487,6 +487,43 @@ const authenticatedHandler = withSupabase({ auth: "user" }, async (request, ctx)
     const body = await request.json().catch(() => ({})) as Record<string, unknown>;
     const action = safeString(body.action, 40);
 
+    // Studio : read only files registered in the existing admin media library.
+    // Never accept an arbitrary Drive file ID or a URL supplied by the browser.
+    if (action === "studio-drive-check" || action === "studio-video") {
+      const { data: connection, error: connectionError } = await ctx.supabaseAdmin
+        .from("animoa_media_drive_connections").select("refresh_token,root_folder_url")
+        .eq("user_id", userId).maybeSingle();
+      if (connectionError) throw connectionError;
+      if (!connection?.refresh_token) {
+        if (action === "studio-drive-check") return json({ ok: true, connected: false });
+        throw new HttpError(409, "Connectez Google Drive depuis la Banque de médias.");
+      }
+      const accessToken = await refreshGoogleAccessToken(String(connection.refresh_token));
+      if (action === "studio-drive-check") return json({ ok: true, connected: true, rootFolderUrl: connection.root_folder_url || "" });
+      const mediaId = safeString(body.mediaId, 80);
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(mediaId)) throw new HttpError(400, "Média invalide.");
+      const { data: item, error: itemError } = await ctx.supabaseAdmin
+        .from("animoa_media_library").select("drive_file_id,status,imported_by")
+        .eq("id", mediaId).maybeSingle();
+      if (itemError) throw itemError;
+      if (!item?.drive_file_id || item.status === "archived" || item.imported_by !== userId) throw new HttpError(404, "Média non disponible pour ce compte.");
+      const url = `${DRIVE_API}/files/${encodeURIComponent(String(item.drive_file_id))}`;
+      const meta = await googleJson(`${url}?fields=id,mimeType,size,trashed`, accessToken);
+      const size = Number(meta.size || 0);
+      const max = 30 * 1024 * 1024;
+      if (meta.trashed || !/^video\//i.test(String(meta.mimeType))) throw new HttpError(400, "Ce fichier Drive n’est pas une vidéo disponible.");
+      if (!Number.isFinite(size) || size <= 0 || size > max) throw new HttpError(413, "Vidéo Drive trop volumineuse (30 Mo maximum). Téléchargez-la puis importez-la localement.");
+      const response = await fetch(`${url}?alt=media`, { headers: { Authorization: `Bearer ${accessToken}` } });
+      if (!response.ok || !response.body) throw new HttpError(502, "Impossible de lire la vidéo dans Drive. Vérifiez les autorisations.");
+      let total = 0;
+      const stream = response.body.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({ transform(chunk, controller) {
+        total += chunk.byteLength;
+        if (total > max) controller.error(new Error("Vidéo trop volumineuse."));
+        else controller.enqueue(chunk);
+      } }));
+      return new Response(stream, { headers: { ...corsHeaders, "Content-Type": String(meta.mimeType), "X-Content-Type-Options": "nosniff" } });
+    }
+
     if (action === "status") {
       const { data, error } = await ctx.supabaseAdmin
         .from("animoa_media_drive_connections")
@@ -549,6 +586,7 @@ const authenticatedHandler = withSupabase({ auth: "user" }, async (request, ctx)
       const species = safeString(body.species, 60) || "Animaux";
       const theme = safeString(body.theme, 60) || "Vie quotidienne";
       const orientation = ["all", "portrait", "landscape", "square"].includes(safeString(body.orientation, 20)) ? safeString(body.orientation, 20) : "portrait";
+      const page = Math.min(10, Math.max(1, safeNumber(body.page) || 1));
       const customQuery = safeString(body.query, 100);
       const query = customQuery || `${species} ${theme}`;
       if (query.length < 2) throw new HttpError(400, "Indiquez un animal ou un thème à rechercher.");
@@ -557,14 +595,14 @@ const authenticatedHandler = withSupabase({ auth: "user" }, async (request, ctx)
       let pexels: MediaItem[] = [];
       let pixabay: MediaItem[] = [];
       if (source === "all" || source === "pexels") {
-        try { pexels = await searchPexels(query, orientation, species, theme); }
+        try { pexels = await searchPexels(query, orientation, species, theme, page); }
         catch (error) {
           if (source === "pexels") throw error;
           warnings.push(error instanceof Error ? error.message : "Pexels est indisponible.");
         }
       }
       if (source === "all" || source === "pixabay") {
-        try { pixabay = await searchPixabay(query, orientation, species, theme); }
+        try { pixabay = await searchPixabay(query, orientation, species, theme, page); }
         catch (error) {
           if (source === "pixabay") throw error;
           warnings.push(error instanceof Error ? error.message : "Pixabay est indisponible.");
