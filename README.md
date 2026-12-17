@@ -1,4 +1,4 @@
-# Animoa Public 3.17.3 — Guides compacts et SEO élargi (préparée)
+# Animoa Public 3.17.4 — Guides compacts et SEO élargi (préparée)
 
 Base : ZIP public 3.17.1 fourni le 16 décembre 2026. Les fonctions Supabase, SQL, données et administration restent inchangés. Ne rejouer aucun SQL et ne redéployer aucune Edge Function pour ce lot.
 
@@ -32,7 +32,7 @@ Conserver le dossier `.git` local. Extraire le ZIP puis copier le contenu du dos
 - Les trois anciens MP4 ne sont plus référencés et ne sont pas inclus dans le ZIP. Si vous copiez les fichiers par-dessus une installation existante, ils peuvent rester dans assets sans être utilisés ; vous pouvez les supprimer précisément si souhaité.
 - Version et cache actualisés ; aucune modification de logique métier, de Supabase ou de l’Admin.
 
-## 3.17.3 — Guides compacts et SEO élargi
+## 3.17.4 — Guides compacts et SEO élargi
 
 - Trois guides existants condensés, design et portraits statiques conservés. FAQ déroulantes, vocabulaire élargi aux espèces, aux étapes de vie et aux fonctionnalités réellement proposées. Titres, descriptions, liens et sitemap actualisés.
 - Supprimer localement `guides-motion.js` après copie du ZIP : il n’est plus utilisé ni fourni.
