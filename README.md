@@ -1,3 +1,15 @@
+# Animoa Public 3.17.5 — Pilotage des campagnes (préparée)
+
+**Installation obligatoire :** appliquer d’abord `supabase/sql/17_pilotage_campagnes.sql` dans le SQL Editor Supabase, après sauvegarde. Tester avant tout push. Ne pas rejouer les scripts précédents. La 3.17.4 (précision du poids) est conservée.
+
+- Mesures marketing : administrateurs et sessions identifiées exclus ; mode test par navigateur via `https://animoa.fr/?animoa_test=1` (annulation : `?animoa_test=0`). Le mode local localhost est exclu des mesures client. Les anciennes visites anonymes non identifiées restent incluses ; les statistiques Vercel ne sont pas modifiées.
+- Conservation UTM pendant la session du navigateur, sans identification supplémentaire des visiteurs non connectés.
+- Premier animal mesuré à la sauvegarde Supabase, sans réécriture de l’historique ; les anciens comptes qui ont déjà un animal ne sont pas reconstitués.
+- Statistiques d’utilisation toujours facultatives. Totaux du carnet et données techniques des rappels inchangés.
+- Les fiches utilisateurs, le bilan hebdomadaire et les liens de campagne sont dans le correctif Admin 3.18.4 (Studio 3.18.3 inchangé).
+
+---
+
 # Animoa Public 3.17.4 — Guides compacts et SEO élargi (préparée)
 
 Base : ZIP public 3.17.1 fourni le 16 décembre 2026. Les fonctions Supabase, SQL, données et administration restent inchangés. Ne rejouer aucun SQL et ne redéployer aucune Edge Function pour ce lot.

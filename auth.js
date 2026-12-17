@@ -372,6 +372,7 @@
       return;
     }
     showApp();
+    window.AnimoaFunnel?.checkInternal?.().catch?.(() => {});
     trackFreshSignupIfNeeded();
     syncCurrentUserProfile().catch((error) => console.warn('Synchronisation du profil impossible', error));
     if (!readyResolved) {
