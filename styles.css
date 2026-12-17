@@ -4744,3 +4744,4 @@ html[data-theme="dark"] .review-summary-score {
 .push-invite p:not(.eyebrow) { color:var(--muted); line-height:1.5; font-size:.88rem; margin:7px 0 0; }
 .push-invite-actions { display:flex; flex-wrap:wrap; gap:8px; max-width:100%; }
 .push-invite-actions button { min-height:44px; width:auto; flex:1 0 auto; max-width:100%; white-space:normal; }
+.push-invite > small { flex: 1 0 100%; color:var(--muted); line-height:1.45; }
