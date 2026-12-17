@@ -4733,3 +4733,14 @@ html[data-theme="dark"] .review-summary-score {
 }
 
 .auth-recovery-card .auth-copy{text-align:center}.auth-recovery-card .auth-message{overflow-wrap:anywhere}.auth-recovery-card .auth-message-success{border:1px solid #a9ddd1;background:var(--primary-light);color:var(--primary-dark)}.auth-recovery-card .auth-form{margin-top:8px}.auth-recovery-card .auth-text-button{justify-self:center}
+
+/* Invitation facultative, sans bloquer la navigation. */
+.push-invite.card {
+  display:flex; flex-wrap:wrap; align-items:center; gap:14px 22px;
+  margin-bottom:18px; border-inline-start:4px solid #0baea3;
+}
+.push-invite > div:first-child { flex:1 1 270px; min-width:0; }
+.push-invite h2 { font-size:1.04rem; line-height:1.32; margin:0; }
+.push-invite p:not(.eyebrow) { color:var(--muted); line-height:1.5; font-size:.88rem; margin:7px 0 0; }
+.push-invite-actions { display:flex; flex-wrap:wrap; gap:8px; max-width:100%; }
+.push-invite-actions button { min-height:44px; width:auto; flex:1 0 auto; max-width:100%; white-space:normal; }
